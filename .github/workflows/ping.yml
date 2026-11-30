@@ -1,13 +1,33 @@
 name: Ping run-due
 
+# Reminder-call scheduler for the Ardi assistant: every ~5 minutes
+# this calls /api/telephony/run-due with the repo's CRON_SECRET. The
+# endpoint places due reminder calls (quiet hours 22:00-08:00 in each
+# reminder's own timezone are skipped server-side). workflow_dispatch
+# allows a manual run whenever needed.
+#
+# 2026-11-30 incident fix: the original file (cron "*/5 * * * *",
+# planted 2026-11-30 via a web-flow commit in this brand-new repo)
+# never produced a single scheduled run in hours — the Actions tab
+# showed only manual workflow_dispatch runs. GitHub is known to
+# silently not register / drop schedules planted this way, and the
+# on-the-hour :00 slot of "*/5" is its most-dropped slot. Two changes
+# here: (1) this edit itself — a fresh commit touching the workflow
+# file is what re-registers the schedule with GitHub; (2) the cron is
+# offset to minutes 1,6,11,... (1-59/5) to avoid the :00 spike.
+# Planting: replace this file's contents in the repo (web editor or
+# upload) and commit — then watch the Actions tab for the first
+# automatic "Ping run-due" run within ~10 minutes.
+
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "1-59/5 * * * *"
   workflow_dispatch:
 
 jobs:
   ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Trigger run-due
         run: |
