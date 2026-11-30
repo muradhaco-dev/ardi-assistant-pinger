@@ -1,0 +1,23 @@
+name: Weekly points grant
+
+# Weekly free-points refill for the Ardi assistant: every Monday
+# 01:00 UTC (one hour after the ISO week boundary, Monday 00:00 UTC)
+# this calls /api/points/run-weekly with the same CRON_SECRET stored
+# in this repo. The endpoint tops every registered account below
+# 1000 points up to 1000, once per account per week, and never
+# lowers a balance above 1000. workflow_dispatch allows a manual
+# run whenever needed (e.g. the first grant).
+
+on:
+  schedule:
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+jobs:
+  grant:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger run-weekly
+        run: |
+          curl -fsS -X POST "https://ardi-assistant.vercel.app/api/points/run-weekly" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"
